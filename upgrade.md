@@ -76,6 +76,7 @@ You should update the following dependencies in your application's `composer.jso
 - `doctrine/dbal` to `^3.0`
 - `spatie/laravel-ignition` to `^2.0`
 - `laravel/passport` to `^11.0` ([Upgrade Guide](https://github.com/laravel/passport/blob/11.x/UPGRADE.md))
+- `laravel/ui` to `^4.0`
 
 </div>
 
@@ -130,7 +131,7 @@ The `registerPolicies` method of the `AuthServiceProvider` is now invoked automa
 
 **Likelihood Of Impact: Medium**
 
-Usage of `Cache::tags()` is only recommended for applications using Memcached. If you are using Redis as your application's cache driver, you should consider moving to Memcached or using an alternative solution.
+Usage of `Cache::tags()` is only recommended for applications using Memcached. If you are using Redis as your application's cache driver, you should consider moving to Memcached or upgrade your application to Laravel [12.30.0](https://github.com/laravel/framework/pull/57098).
 
 ### Database
 
@@ -290,6 +291,22 @@ public function rules()
         },
     ],
 }
+```
+
+<a name="validation-messages-and-closure-rules"></a>
+#### Validation Messages and Closure Rules
+
+**Likelihood Of Impact: Very Low**
+
+Previously, you could assign a failure message to a different key by providing an array to the `$fail` callback injected into Closure based validation rules. However, you should now provide the key as the first argument and the failure message as the second argument:
+
+```php
+Validator::make([
+    'foo' => 'string',
+    'bar' => [function ($attribute, $value, $fail) {
+        $fail('foo', 'Something went wrong!');
+    }],
+]);
 ```
 
 <a name="form-request-after-method"></a>

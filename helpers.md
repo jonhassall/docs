@@ -69,6 +69,7 @@ Laravel includes a variety of global "helper" PHP functions. Many of these funct
 [Arr::sortDesc](#method-array-sort-desc)
 [Arr::sortRecursive](#method-array-sort-recursive)
 [Arr::sortRecursiveDesc](#method-array-sort-recursive-desc)
+[Arr::take](#method-array-take)
 [Arr::toCssClasses](#method-array-to-css-classes)
 [Arr::toCssStyles](#method-array-to-css-styles)
 [Arr::undot](#method-array-undot)
@@ -89,12 +90,13 @@ Laravel includes a variety of global "helper" PHP functions. Many of these funct
 <div class="collection-method-list" markdown="1">
 
 [Number::abbreviate](#method-number-abbreviate)
-[Number::format](#method-number-format)
-[Number::percentage](#method-number-percentage)
+[Number::clamp](#method-number-clamp)
 [Number::currency](#method-number-currency)
 [Number::fileSize](#method-number-file-size)
 [Number::forHumans](#method-number-for-humans)
+[Number::format](#method-number-format)
 [Number::ordinal](#method-number-ordinal)
+[Number::percentage](#method-number-percentage)
 [Number::spell](#method-number-spell)
 [Number::useLocale](#method-number-use-locale)
 [Number::withLocale](#method-number-with-locale)
@@ -842,10 +844,31 @@ If you would like the results sorted in descending order, you may use the `Arr::
 
     $sorted = Arr::sortRecursiveDesc($array);
 
+<a name="method-array-take"></a>
+#### `Arr::take()` {.collection-method}
+
+The `Arr::take` method returns a new array with the specified number of items:
+
+    use Illuminate\Support\Arr;
+
+    $array = [0, 1, 2, 3, 4, 5];
+
+    $chunk = Arr::take($array, 3);
+
+    // [0, 1, 2]
+
+You may also pass a negative integer to take the specified number of items from the end of the array:
+
+    $array = [0, 1, 2, 3, 4, 5];
+
+    $chunk = Arr::take($array, -2);
+
+    // [4, 5]
+
 <a name="method-array-to-css-classes"></a>
 #### `Arr::toCssClasses()` {.collection-method}
 
-The `Arr::toCssClasses` conditionally compiles a CSS class string. The method accepts an array of classes where the array key contains the class or classes you wish to add, while the value is a boolean expression. If the array element has a numeric key, it will always be included in the rendered class list:
+The `Arr::toCssClasses` method conditionally compiles a CSS class string. The method accepts an array of classes where the array key contains the class or classes you wish to add, while the value is a boolean expression. If the array element has a numeric key, it will always be included in the rendered class list:
 
     use Illuminate\Support\Arr;
 
@@ -866,6 +889,8 @@ The `Arr::toCssClasses` conditionally compiles a CSS class string. The method ac
 The `Arr::toCssStyles` conditionally compiles a CSS style string. The method accepts an array of classes where the array key contains the class or classes you wish to add, while the value is a boolean expression. If the array element has a numeric key, it will always be included in the rendered class list:
 
 ```php
+use Illuminate\Support\Arr;
+
 $hasColor = true;
 
 $array = ['background-color: blue', 'color: blue' => $hasColor];
@@ -1121,51 +1146,28 @@ The `Number::abbreviate` method returns the human-readable format of the provide
 
     // 1.23M
 
-<a name="method-number-format"></a>
-#### `Number::format()` {.collection-method}
+<a name="method-number-clamp"></a>
+#### `Number::clamp()` {.collection-method}
 
-The `Number::format` method formats the given number into a locale specific string:
-
-    use Illuminate\Support\Number;
-
-    $number = Number::format(100000);
-
-    // 100,000
-
-    $number = Number::format(100000, precision: 2);
-
-    // 100,000.00
-
-    $number = Number::format(100000.123, maxPrecision: 2);
-
-    // 100,000.12
-
-    $number = Number::format(100000, locale: 'de');
-
-    // 100.000
-
-<a name="method-number-percentage"></a>
-#### `Number::percentage()` {.collection-method}
-
-The `Number::percentage` method returns the percentage representation of the given value as a string:
+The `Number::clamp` method ensures a given number stays within a specified range. If the number is lower than the minimum, the minimum value is returned. If the number is higher than the maximum, the maximum value is returned:
 
     use Illuminate\Support\Number;
 
-    $percentage = Number::percentage(10);
+    $number = Number::clamp(105, min: 10, max: 100);
 
-    // 10%
+    // 100
 
-    $percentage = Number::percentage(10, precision: 2);
+    $number = Number::clamp(5, min: 10, max: 100);
 
-    // 10.00%
+    // 10
 
-    $percentage = Number::percentage(10.123, maxPrecision: 2);
+    $number = Number::clamp(10, min: 10, max: 100);
 
-    // 10.12%
+    // 10
 
-    $percentage = Number::percentage(10, precision: 2, locale: 'de');
+    $number = Number::clamp(20, min: 10, max: 100);
 
-    // 10,00%
+    // 20
 
 <a name="method-number-currency"></a>
 #### `Number::currency()` {.collection-method}
@@ -1224,6 +1226,29 @@ The `Number::forHumans` method returns the human-readable format of the provided
 
     // 1.23 million
 
+<a name="method-number-format"></a>
+#### `Number::format()` {.collection-method}
+
+The `Number::format` method formats the given number into a locale specific string:
+
+    use Illuminate\Support\Number;
+
+    $number = Number::format(100000);
+
+    // 100,000
+
+    $number = Number::format(100000, precision: 2);
+
+    // 100,000.00
+
+    $number = Number::format(100000.123, maxPrecision: 2);
+
+    // 100,000.12
+
+    $number = Number::format(100000, locale: 'de');
+
+    // 100.000
+
 <a name="method-number-ordinal"></a>
 #### `Number::ordinal()` {.collection-method}
 
@@ -1242,6 +1267,29 @@ The `Number::ordinal` method returns a number's ordinal representation:
     $number = Number::ordinal(21);
 
     // 21st
+
+<a name="method-number-percentage"></a>
+#### `Number::percentage()` {.collection-method}
+
+The `Number::percentage` method returns the percentage representation of the given value as a string:
+
+    use Illuminate\Support\Number;
+
+    $percentage = Number::percentage(10);
+
+    // 10%
+
+    $percentage = Number::percentage(10, precision: 2);
+
+    // 10.00%
+
+    $percentage = Number::percentage(10.123, maxPrecision: 2);
+
+    // 10.12%
+
+    $percentage = Number::percentage(10, precision: 2, locale: 'de');
+
+    // 10,00%
 
 <a name="method-number-spell"></a>
 #### `Number::spell()` {.collection-method}

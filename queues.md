@@ -1263,7 +1263,9 @@ To dispatch a batch of jobs, you should use the `batch` method of the `Bus` faca
         new ImportCsv(201, 300),
         new ImportCsv(301, 400),
         new ImportCsv(401, 500),
-    ])->progress(function (Batch $batch) {
+    ])->before(function (Batch $batch) {
+        // The batch has been created but no jobs have been added...
+    })->progress(function (Batch $batch) {
         // A single job has completed successfully...
     })->then(function (Batch $batch) {
         // All jobs completed successfully...
@@ -1673,6 +1675,17 @@ When jobs are available on the queue, the worker will keep processing jobs with 
 php artisan queue:work --sleep=3
 ```
 
+<a name="maintenance-mode-queues"></a>
+#### Maintenance Mode and Queues
+
+While your application is in [maintenance mode](/docs/{{version}}/configuration#maintenance-mode), no queued jobs will be handled. The jobs will continue to be handled as normal once the application is out of maintenance mode.
+
+To force your queue workers to process jobs even if maintenance mode is enabled, you may use `--force` option:
+
+```shell
+php artisan queue:work --force
+```
+
 <a name="resource-considerations"></a>
 #### Resource Considerations
 
@@ -1884,7 +1897,7 @@ When a particular job fails, you may want to send an alert to your users or reve
         /**
          * Handle a job failure.
          */
-        public function failed(Throwable $exception): void
+        public function failed(?Throwable $exception): void
         {
             // Send user notification of failure, etc...
         }
